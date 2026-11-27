@@ -17,11 +17,18 @@ class Warning:
     # why the verification confirmed, refuted, or left possible the warning, if known
     explanation: str | None = None
 
-    def __init__(self, message, definite=False, refuted=False, explanation=None, **_):
+    def __init__(self, message, definite=False, refuted=False, explanation=None, verification=None, **_):
         self.message = message
         self.definite = bool(definite)
         self.refuted = bool(refuted)
         self.explanation = explanation
+        # newer versions of LiSA nest the verdict of the verification in a separate object, whose outcome is one of
+        # "confirmed", "possible" and "refuted"
+        if verification:
+            outcome = verification.get("outcome")
+            self.definite = outcome == "confirmed"
+            self.refuted = outcome == "refuted"
+            self.explanation = verification.get("explanation", explanation)
 
     def extract_warning(self) -> str:
         """
